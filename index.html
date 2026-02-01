@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SoulTarot｜互動占卜 Demo（拖曳翻牌＋音效＋細節抽屜）</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="nebula"></div>
+  <div class="orb" style="left: 6%; top: 18%;"></div>
+  <div class="orb o2" style="right: 10%; top: 12%;"></div>
+  <div class="orb o3" style="left: 58%; top: 72%;"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>SoulTarot｜互動占卜 Demo</h1>
+          <small>拖曳排序＋翻牌（正/逆位）＋音效＋「卡牌細節抽屜」</small>
+        </div>
+      </div>
+      <div class="pill"><span class="dot"></span><span id="statusText">待命：先洗牌，再抽牌。抽完後可拖曳三張牌重新排序；點卡片會開啟細節抽屜。</span></div>
+    </header>
+
+    <div class="grid">
+      <!-- Left -->
+      <section class="card">
+        <div class="hero">
+          <h2>Focus 設定</h2>
+          <p>把問題收斂成「現在最在意的一句」。我們要的是可落地的洞察，不是玄學的 KPI 報表。</p>
+
+          <div class="controls">
+            <div class="field">
+              <label>主題（Theme）</label>
+              <select id="theme">
+                <option value="self" selected>自我與情緒</option>
+                <option value="love">關係與親密</option>
+                <option value="career">職涯與選擇</option>
+                <option value="sleep">睡眠與身心恢復</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>音效（SFX）</label>
+              <select id="sfx">
+                <option value="on" selected>開啟</option>
+                <option value="off">關閉</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>會員等級（Membership）</label>
+              <select id="membership">
+                <option value="free" selected>Free（精簡解讀）</option>
+                <option value="premium">Premium（完整療癒指引）</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>你的提問（可留空，用預設範例）</label>
+              <input id="question" type="text" placeholder="例：我最近心很亂，是我太焦慮了嗎？我需要先做什麼？"/>
+            </div>
+          </div>
+
+          <div class="tiny">
+            操作：① 洗牌 ✨ → ② 抽牌 🔮 → ③ 拖曳卡片換位（過去/現在/建議） → ④ 點卡片開啟「細節抽屜」（包含引導問題與小練習）
+          </div>
+
+          <div class="ctaRow">
+            <button class="btn warn" id="btnShuffle">✨ 洗牌</button>
+            <button class="btn primary" id="btnDraw">🔮 抽牌並解讀</button>
+            <button class="btn ghost" id="btnReset">↺ 重置</button>
+            <button class="btn ghost" id="btnHistory">📚 紀錄 / 收藏</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="panel">
+            <h4>細節抽屜（Drawer）會顯示什麼？</h4>
+            <p>點卡片 → 右側滑出：牌義（依正/逆位）、關鍵字、心理引導提問、微練習、以及針對你選的主題生成的「下一步行動」。</p>
+            <div class="kpi">
+              <span class="chip">深度內容＝付費理由</span>
+              <span class="chip">引導問題＝療癒感</span>
+              <span class="chip">微練習＝可執行</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right -->
+      <section class="card stage">
+        <div class="stage-top">
+          <div>
+            <h3>Ritual Stage</h3>
+            <p id="stageHint">抽牌後可拖曳換位；點卡片開啟細節抽屜。提示：若你只想看某張牌的深度解讀，直接點它就好。</p>
+          </div>
+          <div class="progress">
+            <small>解讀完成度</small>
+            <div class="bar"><i id="progressBar"></i></div>
+            <small id="progressText">0%</small>
+          </div>
+        </div>
+
+        <div class="table">
+          <div class="deck" aria-label="Tarot deck">
+            <div class="stack" id="stack">
+              <div class="tarotBack" style="opacity:.92">
+                <div class="frame"></div>
+                <div class="sigil"></div>
+                <div class="topline"><span>SOUL DECK</span><span>78*</span></div>
+                <div class="deckBackArt" id="deckArt"></div>
+                <div class="name"><span>Arcana Flow</span><span class="badge">Demo</span></div>
+              </div>
+              <div class="tarotBack" style="transform: translate3d(0,0,-2px); opacity:.86"><div class="frame"></div><div class="sigil"></div></div>
+              <div class="tarotBack" style="transform: translate3d(0,0,-4px); opacity:.80"><div class="frame"></div><div class="sigil"></div></div>
+              <div class="tarotBack" style="transform: translate3d(0,0,-6px); opacity:.74"><div class="frame"></div><div class="sigil"></div></div>
+              <div class="tarotBack" style="transform: translate3d(0,0,-8px); opacity:.68"><div class="frame"></div><div class="sigil"></div></div>
+            </div>
+          </div>
+
+          <div class="drawn">
+            <div class="slots" id="slots"></div>
+
+            <div class="reading">
+              <div class="panel">
+                <h4>占卜摘要（Executive Summary）</h4>
+                <p id="summary">尚未抽牌。先洗牌，再抽牌。🙂</p>
+              </div>
+              <div class="panel">
+                <h4>下一步（Next Best Action）</h4>
+                <p id="nextAction">抽牌後會自動生成一個你今天就能做的微行動。</p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h4>抽牌紀錄（Session Log）</h4>
+              <p id="log">—</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Drawer -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" aria-label="卡牌細節抽屜" aria-hidden="true">
+    <div class="drawerHeader">
+      <div class="drawerTitle">
+        <strong id="drawerStrong">卡牌細節</strong>
+        <small id="drawerSmall">點卡片開啟；ESC 可關閉。</small>
+      </div>
+      <button class="iconBtn" id="btnCloseDrawer" aria-label="關閉">✕</button>
+    </div>
+    <div class="drawerBody">
+      <div class="drawerBlock">
+        <h5>狀態（Position & Orientation）</h5>
+        <p id="drawerState">—</p>
+        <div class="tagRow" id="drawerTags"></div>
+      </div>
+
+      <div class="drawerBlock">
+        <h5>牌義（Meaning）</h5>
+        <p id="drawerMeaning">—</p>
+      </div>
+
+      <div class="drawerBlock">
+        <h5>心理引導提問（Guiding Questions）</h5>
+        <p id="drawerQuestions">—</p>
+      </div>
+
+      <div class="drawerBlock">
+        <h5>微練習（Micro Practice）</h5>
+        <p id="drawerPractice">—</p>
+      </div>
+
+      <div class="drawerBlock">
+        <h5>下一步行動（Next Best Action）</h5>
+        <p id="drawerAction">—</p>
+      </div>
+    </div>
+    <div class="drawerFooter">
+      <button class="btn small primary" id="btnDrawerFlip">🔄 切換正/逆位</button>
+      <button class="btn small ghost" id="btnDrawerCopy">📋 複製這張解讀</button>
+      <button class="btn small ghost" id="btnDrawerClose2">關閉</button>
+    </div>
+  </aside>
+
+  <!-- History Modal -->
+<div class="overlay" id="historyOverlay" aria-hidden="true"></div>
+<section class="modal" id="historyModal" aria-label="抽牌紀錄與收藏" aria-hidden="true">
+  <div class="modalHeader">
+    <div class="modalTitle">
+      <strong>抽牌紀錄 / 收藏</strong>
+      <small>本機儲存（localStorage）。你可以收藏、回載、或清除紀錄。</small>
+    </div>
+    <button class="iconBtn" id="btnCloseHistory" aria-label="關閉">✕</button>
+  </div>
+
+  <div class="modalBody">
+    <div class="modalToolbar">
+      <div class="seg">
+        <button class="segBtn active" data-filter="all">全部</button>
+        <button class="segBtn" data-filter="fav">收藏</button>
+      </div>
+      <div class="toolbarRight">
+        <button class="btn small ghost" id="btnExport">⬇ 匯出 JSON</button>
+        <button class="btn small ghost" id="btnClearHistory">🧹 清除全部</button>
+      </div>
+    </div>
+
+    <div class="modalList" id="historyList"></div>
+    <p class="tiny" style="margin:0; opacity:.9">
+      提示：Free 仍可保存紀錄，但「完整療癒指引」區塊只在 Premium 顯示。
+    </p>
+  </div>
+</section>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/app.js"></script>
+
+<!-- Membership Toggle -->
+<div style="position:fixed;top:12px;right:12px;z-index:999">
+  <button class="btn ghost" onclick="setMembership('free')">Free</button>
+  <button class="btn primary" onclick="setMembership('premium')">Premium</button>
+  <span id="membershipBadge" class="badge">FREE</span>
+</div>
+
+<!-- History -->
+<div class="card" style="margin:20px">
+  <div class="section">
+    <h3>我的抽牌紀錄（Premium 完整解鎖）</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+</body>
+</html>
